@@ -1,3 +1,4 @@
+
 package model;
 
 public class Campaign {
@@ -10,15 +11,8 @@ public class Campaign {
     private double raisedAmount;
     private String status;
 
-    public Campaign(
-            int campaignId,
-            int creatorId,
-            String title,
-            String description,
-            double goalAmount,
-            double raisedAmount,
-            String status) {
-
+    public Campaign(int campaignId, int creatorId, String title, String description,
+                    double goalAmount, double raisedAmount, String status) {
         this.campaignId = campaignId;
         this.creatorId = creatorId;
         this.title = title;
@@ -28,13 +22,8 @@ public class Campaign {
         this.status = status;
     }
 
-    public Campaign(
-            int creatorId,
-            String title,
-            String description,
-            double goalAmount,
-            String status) {
-
+    public Campaign(int creatorId, String title, String description,
+                    double goalAmount, String status) {
         this.creatorId = creatorId;
         this.title = title;
         this.description = description;

@@ -1,3 +1,4 @@
+
 package model;
 
 public class Contribution {
@@ -8,13 +9,8 @@ public class Contribution {
     private double amount;
     private String contributionDate;
 
-    public Contribution(
-            int contributionId,
-            int campaignId,
-            int userId,
-            double amount,
-            String contributionDate) {
-
+    public Contribution(int contributionId, int campaignId, int userId,
+                        double amount, String contributionDate) {
         this.contributionId = contributionId;
         this.campaignId = campaignId;
         this.userId = userId;
@@ -22,11 +18,7 @@ public class Contribution {
         this.contributionDate = contributionDate;
     }
 
-    public Contribution(
-            int campaignId,
-            int userId,
-            double amount) {
-
+    public Contribution(int campaignId, int userId, double amount) {
         this.campaignId = campaignId;
         this.userId = userId;
         this.amount = amount;

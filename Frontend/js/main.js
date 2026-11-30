@@ -1,10 +1,3 @@
-/* ==========================================================================
-   CauseConnect - main.js
-   Common UI, layouts, navigation, animations, and page controllers.
-   Connect People. Fund Causes. Create Impact.
-   ========================================================================== */
-
-/* ---------- Helpers & Formatters ---------- */
 
 function formatCurrency(amount) {
   const num = Number(amount) || 0;
@@ -13,9 +6,15 @@ function formatCurrency(amount) {
 
 function formatDate(dateStr) {
   if (!dateStr) return "Recent";
+
   const d = new Date(dateStr);
   if (isNaN(d)) return dateStr;
-  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
+  return d.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
 }
 
 function progressPercent(raised, goal) {
@@ -25,9 +24,11 @@ function progressPercent(raised, goal) {
 
 function statusBadgeClass(status) {
   const s = String(status).toLowerCase();
+
   if (s === "approved") return "badge-success";
   if (s === "pending") return "badge-warning";
   if (s === "rejected") return "badge-danger";
+
   return "badge-info";
 }
 
@@ -38,17 +39,16 @@ function initials(name) {
 
 const CATEGORY_ICONS = {
   Education: "📚",
-  Medical: "🏥",
-  Emergency: "🚨",
-  Community: "🏘️",
-  Other: "🐾",
-  Environment: "🌱"
+  Medical: "",
+  Emergency: "",
+  Community: "",
+  Other: "",
+  Environment: ""
 };
-
-/* ---------- Toast Notification System ---------- */
 
 function showToast(message, type = "success", duration = 3200) {
   let container = document.getElementById("toast-container");
+
   if (!container) {
     container = document.createElement("div");
     container.id = "toast-container";
@@ -64,7 +64,10 @@ function showToast(message, type = "success", duration = 3200) {
   };
 
   const toast = document.createElement("div");
-  const normalizedType = (type === "danger" || type === "error") ? "danger" : (type === "info" ? "info" : (type === "warning" ? "warning" : "success"));
+  const normalizedType = (type === "danger" || type === "error")
+    ? "danger"
+    : (type === "info" ? "info" : (type === "warning" ? "warning" : "success"));
+
   toast.className = `toast toast-${normalizedType}`;
   toast.innerHTML = `
     <span style="font-size:1.2rem; flex-shrink:0;">${icons[normalizedType] || "✨"}</span>
@@ -74,7 +77,6 @@ function showToast(message, type = "success", duration = 3200) {
 
   container.appendChild(toast);
 
-  // Trigger smooth entrance
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       toast.classList.add("show");
@@ -95,40 +97,44 @@ function showToast(message, type = "success", duration = 3200) {
   });
 }
 
-/* ---------- Number Count-Up Animation ---------- */
-
 function animateCounter(el, target, isCurrency = false, duration = 1200) {
   if (!el) return;
+
   const targetNum = Number(target) || 0;
   const startTime = performance.now();
 
   function update(currentTime) {
     const elapsed = currentTime - startTime;
     const progress = Math.min(elapsed / duration, 1);
-    // Smooth ease-out cubic
     const ease = 1 - Math.pow(1 - progress, 3);
     const current = Math.floor(targetNum * ease);
 
-    el.textContent = isCurrency ? formatCurrency(current) : current.toLocaleString("en-IN");
+    el.textContent = isCurrency
+      ? formatCurrency(current)
+      : current.toLocaleString("en-IN");
 
     if (progress < 1) {
       requestAnimationFrame(update);
     } else {
-      el.textContent = isCurrency ? formatCurrency(targetNum) : targetNum.toLocaleString("en-IN");
+      el.textContent = isCurrency
+        ? formatCurrency(targetNum)
+        : targetNum.toLocaleString("en-IN");
     }
   }
 
   requestAnimationFrame(update);
 }
 
-/* ---------- Campaign Progress Animation ---------- */
-
 function animateProgressBars(root = document) {
   const bars = root.querySelectorAll(".progress-fill");
+
   requestAnimationFrame(() => {
     bars.forEach(bar => {
-      const target = bar.getAttribute("data-pct") || (bar.style.width ? parseFloat(bar.style.width) : 0);
+      const target = bar.getAttribute("data-pct") ||
+        (bar.style.width ? parseFloat(bar.style.width) : 0);
+
       bar.style.width = "0%";
+
       setTimeout(() => {
         bar.style.width = Math.min(100, Math.max(0, target)) + "%";
       }, 60);
@@ -136,10 +142,11 @@ function animateProgressBars(root = document) {
   });
 }
 
-/* ---------- Scroll Reveal Engine ---------- */
-
 function initScrollReveal(root = document) {
-  const revealElements = root.querySelectorAll(".reveal, .reveal-up, .reveal-fade, .reveal-scale, .reveal-left, .reveal-right");
+  const revealElements = root.querySelectorAll(
+    ".reveal, .reveal-up, .reveal-fade, .reveal-scale, .reveal-left, .reveal-right"
+  );
+
   if (!revealElements.length) return;
 
   if ("IntersectionObserver" in window) {
@@ -147,14 +154,15 @@ function initScrollReveal(root = document) {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add("revealed");
-          // Trigger progress bars inside revealed element
           animateProgressBars(entry.target);
-          // Trigger any animated counters inside with data-counter-target
+
           entry.target.querySelectorAll("[data-counter-target]").forEach(cnt => {
             const val = parseFloat(cnt.getAttribute("data-counter-target"));
             const isCurr = cnt.getAttribute("data-counter-currency") === "true";
+
             animateCounter(cnt, val, isCurr);
           });
+
           obs.unobserve(entry.target);
         }
       });
@@ -169,8 +177,6 @@ function initScrollReveal(root = document) {
     animateProgressBars(root);
   }
 }
-
-/* ---------- Navbar Scroll Animation ---------- */
 
 function initNavbarAnimation() {
   const navbar = document.getElementById("site-navbar");
@@ -188,20 +194,37 @@ function initNavbarAnimation() {
   handleScroll();
 }
 
-/* ---------- Shared Navbar Component ---------- */
-
 function renderNavbar(activePage = "") {
   const mount = document.getElementById("navbar-mount");
   if (!mount) return;
+
   const session = Auth.getSession();
 
-  const links = [
+
+const links = [
     { href: "index.html", label: "Home", key: "home" },
     { href: "campaigns.html", label: "Browse Causes", key: "campaigns" },
     { href: "create-campaign.html", label: "Start a Cause", key: "create" },
     { href: "campaign-updates.html", label: "Updates", key: "updates" },
-    { href: session ? (session.role === "admin" ? "admin-dashboard.html" : "creator-dashboard.html") : "login.html", label: "Dashboard", key: "dashboard" }
-  ];
+
+    ...(session ? [
+        { href: "notifications.html", label: "Notifications", key: "notifications" },
+        {
+            href: session
+                ? (
+                    session.role.toUpperCase() === "ADMIN"
+                        ? "admin-dashboard.html"
+                        : session.role.toUpperCase() === "CONTRIBUTOR"
+                            ? "contributor-dashboard.html"
+                            : "creator-dashboard.html"
+                )
+                : "login.html",
+            label: "Dashboard",
+            key: "dashboard"
+        }
+    ] : [])
+];
+
 
   const linksHtml = links.map(l =>
     `<a href="${l.href}" class="${activePage === l.key ? "active" : ""}">${l.label}</a>`
@@ -225,7 +248,7 @@ function renderNavbar(activePage = "") {
       <div class="container">
         <a href="index.html" class="navbar-logo" title="CauseConnect - Connect People. Fund Causes. Create Impact.">
           <img src="assets/images/logo.png" alt="CauseConnect Logo" class="navbar-logo-img" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='flex';">
-          <div id="logo-fallback" class="navbar-logo-fallback" style="display:none;">🌱</div>
+          <div id="logo-fallback" class="navbar-logo-fallback" style="display:none;"></div>
           <div class="navbar-logo-text">
             <span class="brand">Cause<span>Connect</span></span>
             <span class="tagline">Connect People · Fund Causes · Create Impact</span>
@@ -246,21 +269,22 @@ function renderNavbar(activePage = "") {
 
   const toggleBtn = document.getElementById("navbar-toggle");
   const panel = document.getElementById("navbar-mobile-panel");
+
   if (toggleBtn && panel) {
-    toggleBtn.addEventListener("click", (e) => {
+    toggleBtn.addEventListener("click", e => {
       e.stopPropagation();
       panel.classList.toggle("open");
       toggleBtn.classList.toggle("open");
     });
 
-    document.addEventListener("click", (e) => {
+    document.addEventListener("click", e => {
       if (!toggleBtn.contains(e.target) && !panel.contains(e.target)) {
         panel.classList.remove("open");
         toggleBtn.classList.remove("open");
       }
     });
 
-    document.addEventListener("keydown", (e) => {
+    document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         panel.classList.remove("open");
         toggleBtn.classList.remove("open");
@@ -269,6 +293,7 @@ function renderNavbar(activePage = "") {
   }
 
   const logoutBtn = document.getElementById("logout-btn");
+
   if (logoutBtn) {
     logoutBtn.addEventListener("click", () => {
       Auth.clearSession();
@@ -279,8 +304,6 @@ function renderNavbar(activePage = "") {
 
   initNavbarAnimation();
 }
-
-/* ---------- Shared Footer Component ---------- */
 
 function renderFooter() {
   const mount = document.getElementById("footer-mount");
@@ -306,10 +329,10 @@ function renderFooter() {
             <h4>Explore Causes</h4>
             <ul>
               <li><a href="campaigns.html?category=Education">📚 Education</a></li>
-              <li><a href="campaigns.html?category=Medical">🏥 Medical Relief</a></li>
-              <li><a href="campaigns.html?category=Emergency">🚨 Emergency Aid</a></li>
-              <li><a href="campaigns.html?category=Community">🏘️ Community Welfare</a></li>
-              <li><a href="campaigns.html?category=Other">🐾 Animal Protection</a></li>
+              <li><a href="campaigns.html?category=Medical"> Medical Relief</a></li>
+              <li><a href="campaigns.html?category=Emergency"> Emergency Aid</a></li>
+              <li><a href="campaigns.html?category=Community"> Community Welfare</a></li>
+              <li><a href="campaigns.html?category=Other"> Animal Protection</a></li>
             </ul>
           </div>
           <div>
@@ -339,10 +362,9 @@ function renderFooter() {
   `;
 }
 
-/* ---------- Dashboard Sidebars ---------- */
-
 function renderDashboardSidebar(activePage = "") {
   const session = Auth.getSession();
+
   if (session && session.role === "contributor") {
     renderContributorSidebar(activePage);
   } else {
@@ -353,16 +375,17 @@ function renderDashboardSidebar(activePage = "") {
 function renderCreatorSidebar(activePage = "") {
   const mount = document.getElementById("dashboard-sidebar-mount");
   if (!mount) return;
+
   const session = Auth.requireLogin();
   if (!session) return;
 
   const items = [
-    { href: "creator-dashboard.html", label: "Overview", key: "dashboard", icon: "📊" },
-    { href: "my-campaigns.html", label: "My Causes", key: "my-campaigns", icon: "🌱" },
-    { href: "create-campaign.html", label: "Start a Cause", key: "create-campaign", icon: "➕" },
-    { href: "campaign-updates.html", label: "Cause Updates", key: "updates", icon: "📢" },
-    { href: "contributor-dashboard.html", label: "Contributor View", key: "contributor-dashboard", icon: "🤝" },
-    { href: "profile.html", label: "Profile", key: "profile", icon: "👤" }
+    { href: "creator-dashboard.html", label: "Overview", key: "dashboard", icon: "" },
+    { href: "my-campaigns.html", label: "My Causes", key: "my-campaigns", icon: "" },
+    { href: "create-campaign.html", label: "Start a Cause", key: "create-campaign", icon: "" },
+    { href: "campaign-updates.html", label: "Cause Updates", key: "updates", icon: "" },
+    { href: "contributor-dashboard.html", label: "Contributor View", key: "contributor-dashboard", icon: "" },
+    { href: "profile.html", label: "Profile", key: "profile", icon: "" }
   ];
 
   mount.innerHTML = `
@@ -386,29 +409,33 @@ function renderCreatorSidebar(activePage = "") {
   `;
 
   const logoutBtn = document.getElementById("side-logout");
+
   if (logoutBtn) {
-    logoutBtn.addEventListener("click", (e) => {
+    logoutBtn.addEventListener("click", e => {
       e.preventDefault();
       Auth.clearSession();
       window.location.href = "index.html";
     });
   }
+
   initSidebarMobileToggle();
 }
 
 function renderContributorSidebar(activePage = "") {
   const mount = document.getElementById("dashboard-sidebar-mount");
   if (!mount) return;
+
   const session = Auth.requireLogin();
   if (!session) return;
 
   const items = [
-    { href: "contributor-dashboard.html", label: "Overview", key: "dashboard", icon: "📊" },
-    { href: "my-contributions.html", label: "My Donations", key: "my-contributions", icon: "🤝" },
-    { href: "campaign-updates.html", label: "Cause Updates", key: "updates", icon: "📢" },
-    { href: "campaigns.html", label: "Explore Causes", key: "campaigns", icon: "🌍" },
-    { href: "creator-dashboard.html", label: "Creator View", key: "creator-dashboard", icon: "🌱" },
-    { href: "profile.html", label: "Profile", key: "profile", icon: "👤" }
+    { href: "contributor-dashboard.html", label: "Overview", key: "dashboard", icon: "" },
+    { href: "my-contributions.html", label: "My Donations", key: "my-contributions", icon: "" },
+    { href: "campaign-updates.html", label: "Cause Updates", key: "updates", icon: "" },
+    { href: "campaigns.html", label: "Explore Causes", key: "campaigns", icon: "" },
+    { href: "saved-causes.html", label: "Saved Causes", key: "saved-causes", icon: "" },
+    { href: "creator-dashboard.html", label: "Creator View", key: "creator-dashboard", icon: "" },
+    { href: "profile.html", label: "Profile", key: "profile", icon: "" }
   ];
 
   mount.innerHTML = `
@@ -425,32 +452,35 @@ function renderContributorSidebar(activePage = "") {
         <span class="nav-section-label">Contributor Menu</span>
         ${items.map(i => `<a href="${i.href}" class="${activePage === i.key ? "active" : ""}">${i.icon} ${i.label}</a>`).join("")}
         <span class="nav-section-label">Quick Action</span>
-        <a href="create-campaign.html">➕ Start a Cause</a>
+        <a href="create-campaign.html"> Start a Cause</a>
         <a href="#" id="side-logout">🚪 Log Out</a>
       </nav>
     </aside>
   `;
 
   const logoutBtn = document.getElementById("side-logout");
+
   if (logoutBtn) {
-    logoutBtn.addEventListener("click", (e) => {
+    logoutBtn.addEventListener("click", e => {
       e.preventDefault();
       Auth.clearSession();
       window.location.href = "index.html";
     });
   }
+
   initSidebarMobileToggle();
 }
 
 function renderAdminSidebar(activePage = "") {
   const mount = document.getElementById("admin-sidebar-mount");
   if (!mount) return;
+
   const session = Auth.requireAdmin();
   if (!session) return;
 
   const items = [
     { href: "admin-dashboard.html", label: "Dashboard", key: "dashboard", icon: "⚡" },
-    { href: "admin-campaigns.html", label: "Campaigns", key: "campaigns", icon: "📢" },
+    { href: "admin-campaigns.html", label: "Campaigns", key: "campaigns", icon: "" },
     { href: "admin-users.html", label: "Users", key: "users", icon: "👥" },
     { href: "admin-contributions.html", label: "Contributions", key: "contributions", icon: "💰" },
     { href: "admin-reports.html", label: "Analytics", key: "reports", icon: "📈" },
@@ -471,20 +501,22 @@ function renderAdminSidebar(activePage = "") {
         <span class="nav-section-label">Administration</span>
         ${items.map(i => `<a href="${i.href}" class="${activePage === i.key ? "active" : ""}">${i.icon} ${i.label}</a>`).join("")}
         <span class="nav-section-label">System</span>
-        <a href="index.html">🌐 View Public Portal</a>
+        <a href="index.html"> View Public Portal</a>
         <a href="#" id="admin-logout">🚪 Log Out</a>
       </nav>
     </aside>
   `;
 
   const logoutBtn = document.getElementById("admin-logout");
+
   if (logoutBtn) {
-    logoutBtn.addEventListener("click", (e) => {
+    logoutBtn.addEventListener("click", e => {
       e.preventDefault();
       Auth.clearSession();
       window.location.href = "admin-login.html";
     });
   }
+
   initSidebarMobileToggle();
 }
 
@@ -492,12 +524,14 @@ function initSidebarMobileToggle() {
   const toggleBtn = document.querySelector(".sidebar-mobile-toggle");
   const sidebar = document.getElementById("sidebar");
   const overlay = document.getElementById("sidebar-overlay");
+
   if (toggleBtn && sidebar) {
     toggleBtn.addEventListener("click", () => {
       sidebar.classList.toggle("open");
       if (overlay) overlay.classList.toggle("active");
     });
   }
+
   if (overlay && sidebar) {
     overlay.addEventListener("click", () => {
       sidebar.classList.remove("open");
@@ -506,11 +540,10 @@ function initSidebarMobileToggle() {
   }
 }
 
-/* ---------- Reusable Component Renderers ---------- */
-
 function renderCampaignCard(c) {
   const pct = progressPercent(c.raised_amount, c.goal_amount);
-  const icon = CATEGORY_ICONS[c.category] || "🌱";
+  const icon = CATEGORY_ICONS[c.category] || "";
+
   return `
     <div class="campaign-card reveal" data-id="${c.campaign_id}">
       <div class="campaign-card-media">
@@ -521,7 +554,9 @@ function renderCampaignCard(c) {
         <a href="campaign-details.html?id=${c.campaign_id}" class="campaign-card-title">${c.title}</a>
         <p class="campaign-card-desc">${c.description.slice(0, 95)}${c.description.length > 95 ? "…" : ""}</p>
         <div class="progress-wrap">
-          <div class="progress-track"><div class="progress-fill" data-pct="${pct}" style="width:0%"></div></div>
+          <div class="progress-track">
+            <div class="progress-fill" data-pct="${pct}" style="width:0%"></div>
+          </div>
           <div class="progress-meta">
             <span><strong>${formatCurrency(c.raised_amount)}</strong> raised</span>
             <span class="pct-badge">${pct}%</span>
@@ -530,6 +565,7 @@ function renderCampaignCard(c) {
         </div>
         <div class="campaign-card-footer">
           <span class="badge ${statusBadgeClass(c.status)}">${c.status}</span>
+          <button class="btn btn-sm btn-outline" onclick="handleSaveCause(${c.campaign_id}, this)">Save</button>
           <a href="campaign-details.html?id=${c.campaign_id}" class="btn btn-primary btn-sm">View Cause</a>
         </div>
       </div>
@@ -539,13 +575,15 @@ function renderCampaignCard(c) {
 
 function renderCampaignRow(c, options = {}) {
   const pct = progressPercent(c.raised_amount, c.goal_amount);
+
   const actions = options.showManageActions
     ? `<td class="row-actions">
          <a href="create-campaign.html?edit=${c.campaign_id}" class="icon-btn" title="Edit Cause">✎</a>
-         <a href="campaign-updates.html?campaign_id=${c.campaign_id}" class="icon-btn" title="Post Update">📢</a>
+         <a href="campaign-updates.html?campaign_id=${c.campaign_id}" class="icon-btn" title="Post Update"></a>
          <button class="icon-btn danger" title="Delete Cause" onclick="handleDeleteMyCampaign(${c.campaign_id})">🗑</button>
        </td>`
     : "";
+
   return `
     <tr>
       <td><a href="campaign-details.html?id=${c.campaign_id}" style="font-weight:600; color:var(--color-primary);">${c.title}</a></td>
@@ -563,14 +601,14 @@ function getQueryParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
-/* =========================================================================
-   1. Homepage Controller (index.html)
-   ========================================================================= */
-
 async function initHomePage() {
-  const campaigns = (await API.getCampaigns()).filter(c => c.status === "Approved");
-  const contributions = await API.getContributions();
-  const totalRaised = campaigns.reduce((sum, c) => sum + (Number(c.raised_amount) || 0), 0);
+  const campaigns = (await API.getCampaigns()).filter(c => c.status.toUpperCase() === "APPROVED");
+  const stats = await API.getStats();
+
+  const totalRaised = campaigns.reduce(
+    (sum, c) => sum + (Number(c.raised_amount) || 0),
+    0
+  );
 
   const raisedEl = document.getElementById("stat-raised");
   const campEl = document.getElementById("stat-campaigns");
@@ -578,30 +616,32 @@ async function initHomePage() {
 
   if (raisedEl) animateCounter(raisedEl, totalRaised, true, 1400);
   if (campEl) animateCounter(campEl, campaigns.length, false, 1100);
-  if (backersEl) animateCounter(backersEl, contributions.length, false, 1300);
+  if (backersEl) animateCounter(backersEl, stats.contributionsCount || 0, false, 1300);
 
   const previewCardEl = document.getElementById("hero-preview-card");
+
   if (previewCardEl && campaigns.length) {
-    const featured = campaigns.slice().sort((a, b) => (b.raised_amount / b.goal_amount) - (a.raised_amount / a.goal_amount))[0];
+    const featured = campaigns.slice().sort(
+      (a, b) => (b.raised_amount / b.goal_amount) - (a.raised_amount / a.goal_amount)
+    )[0];
+
     previewCardEl.innerHTML = renderCampaignCard(featured);
   }
 
   const featGrid = document.getElementById("featured-campaigns");
+
   if (featGrid) {
     const top3 = campaigns
       .slice()
       .sort((a, b) => (b.raised_amount / b.goal_amount) - (a.raised_amount / a.goal_amount))
       .slice(0, 3);
+
     featGrid.innerHTML = top3.map(renderCampaignCard).join("");
   }
 
   animateProgressBars();
   initScrollReveal();
 }
-
-/* =========================================================================
-   2. Explore Campaigns Controller (campaigns.html)
-   ========================================================================= */
 
 async function initCampaignsPage() {
   const grid = document.getElementById("campaigns-grid");
@@ -617,13 +657,16 @@ async function initCampaignsPage() {
   const allCampaigns = await API.getCampaigns();
 
   function applyFilters() {
-    let list = allCampaigns.filter(c => c.status === "Approved");
+    let list = allCampaigns.filter(c => c.status.toUpperCase() === "APPROVED");
 
     if (activeCategory && activeCategory !== "All") {
-      list = list.filter(c => c.category.toLowerCase() === activeCategory.toLowerCase());
+      list = list.filter(
+        c => c.category.toLowerCase() === activeCategory.toLowerCase()
+      );
     }
 
     const query = (searchInput.value || "").trim().toLowerCase();
+
     if (query) {
       list = list.filter(c =>
         c.title.toLowerCase().includes(query) ||
@@ -633,10 +676,24 @@ async function initCampaignsPage() {
     }
 
     const sortBy = sortSelect ? sortSelect.value : "newest";
-    if (sortBy === "newest") list.sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
-    if (sortBy === "goal-high") list.sort((a, b) => b.goal_amount - a.goal_amount);
-    if (sortBy === "goal-low") list.sort((a, b) => a.goal_amount - b.goal_amount);
-    if (sortBy === "progress") list.sort((a, b) => (b.raised_amount / b.goal_amount) - (a.raised_amount / a.goal_amount));
+
+    if (sortBy === "newest") {
+      list.sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+    }
+
+    if (sortBy === "goal-high") {
+      list.sort((a, b) => b.goal_amount - a.goal_amount);
+    }
+
+    if (sortBy === "goal-low") {
+      list.sort((a, b) => a.goal_amount - b.goal_amount);
+    }
+
+    if (sortBy === "progress") {
+      list.sort((a, b) =>
+        (b.raised_amount / b.goal_amount) - (a.raised_amount / a.goal_amount)
+      );
+    }
 
     if (resultCount) {
       resultCount.textContent = `${list.length} cause${list.length === 1 ? "" : "s"} found`;
@@ -647,6 +704,7 @@ async function initCampaignsPage() {
       if (emptyState) emptyState.classList.remove("hidden");
     } else {
       if (emptyState) emptyState.classList.add("hidden");
+
       grid.innerHTML = list.map(renderCampaignCard).join("");
       animateProgressBars(grid);
       initScrollReveal(grid);
@@ -664,15 +722,16 @@ async function initCampaignsPage() {
     });
   });
 
-  if (searchInput) searchInput.addEventListener("input", applyFilters);
-  if (sortSelect) sortSelect.addEventListener("change", applyFilters);
+  if (searchInput) {
+    searchInput.addEventListener("input", applyFilters);
+  }
+
+  if (sortSelect) {
+    sortSelect.addEventListener("change", applyFilters);
+  }
 
   applyFilters();
 }
-
-/* =========================================================================
-   3. Campaign Details Controller (campaign-details.html)
-   ========================================================================= */
 
 async function initCampaignDetailsPage() {
   const root = document.getElementById("details-root");
@@ -705,7 +764,7 @@ async function initCampaignDetailsPage() {
     <div class="details-layout">
       <div>
         <div class="details-media">
-          <span style="font-size:4.5rem;">${CATEGORY_ICONS[campaign.category] || "🌱"}</span>
+          <span style="font-size:4.5rem;">${CATEGORY_ICONS[campaign.category] || ""}</span>
         </div>
         <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
           <span class="badge ${statusBadgeClass(campaign.status)}">${campaign.status}</span>
@@ -731,6 +790,7 @@ async function initCampaignDetailsPage() {
             <div class="contrib-list">
               ${contributions.map(ct => {
                 const u = users.find(user => user.user_id === ct.user_id);
+
                 return `
                   <div class="contrib-list-item">
                     <div style="display:flex; align-items:center; gap:12px;">
@@ -751,7 +811,7 @@ async function initCampaignDetailsPage() {
         <div class="tab-panel" data-panel="updates">
           ${isCreator ? `
             <div class="post-update-card mb-24" style="background:#F8FAFC; border:1px solid #E2E8F0; padding:18px; border-radius:12px;">
-              <h4 class="mb-8">📢 Post an Update to Supporters</h4>
+              <h4 class="mb-8">Post an Update to Supporters</h4>
               <form id="post-update-form">
                 <input type="text" name="update_title" class="input mb-8" placeholder="Update Headline (e.g. Relief Kits Delivered)" required>
                 <textarea name="update_message" class="input mb-8" placeholder="Share progress photos description or milestone reached..." required style="min-height:80px;"></textarea>
@@ -776,14 +836,16 @@ async function initCampaignDetailsPage() {
 
       <div class="sticky-card">
         <div class="form-card">
-          <div class="progress-track mb-12"><div class="progress-fill" data-pct="${pct}" style="width:0%"></div></div>
+          <div class="progress-track mb-12">
+            <div class="progress-fill" data-pct="${pct}" style="width:0%"></div>
+          </div>
           <div class="progress-meta mb-8">
             <span style="font-size:1.3rem;"><strong>${formatCurrency(campaign.raised_amount)}</strong></span>
             <span style="font-size:1.1rem; font-weight:700; color:var(--color-primary);">${pct}%</span>
           </div>
           <p class="text-gray mb-24">pledged of ${formatCurrency(campaign.goal_amount)} goal</p>
 
-          ${campaign.status === "Approved"
+          ${campaign.status.toUpperCase() === "APPROVED"
             ? `<a href="contribute.html?id=${campaign.campaign_id}" class="btn btn-primary btn-block mb-12" style="font-size:1.05rem; padding:14px;">Contribute to Cause</a>`
             : `<button class="btn btn-secondary btn-block mb-12" disabled>This cause is currently ${campaign.status}</button>`
           }
@@ -797,28 +859,39 @@ async function initCampaignDetailsPage() {
     </div>
   `;
 
-  // Tab switching
   root.querySelectorAll(".details-tabs button").forEach(btn => {
     btn.addEventListener("click", () => {
-      root.querySelectorAll(".details-tabs button").forEach(b => b.classList.remove("active"));
-      root.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      root.querySelectorAll(".details-tabs button").forEach(b => {
+        b.classList.remove("active");
+      });
+
+      root.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.remove("active");
+      });
+
       btn.classList.add("active");
-      const targetPanel = root.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`);
+
+      const targetPanel = root.querySelector(
+        `.tab-panel[data-panel="${btn.dataset.tab}"]`
+      );
+
       if (targetPanel) targetPanel.classList.add("active");
     });
   });
 
-  // Handle post update
   const updateForm = document.getElementById("post-update-form");
+
   if (updateForm) {
-    updateForm.addEventListener("submit", async (e) => {
+    updateForm.addEventListener("submit", async e => {
       e.preventDefault();
+
       const newUp = await API.createUpdate({
         campaign_id: campaign.campaign_id,
         creator_id: session.user_id,
         title: updateForm.update_title.value.trim(),
         message: updateForm.update_message.value.trim()
       });
+
       showToast("Progress update posted!");
       initCampaignDetailsPage();
     });
@@ -828,13 +901,10 @@ async function initCampaignDetailsPage() {
   initScrollReveal(root);
 }
 
-/* =========================================================================
-   4. Contribute Controller (contribute.html)
-   ========================================================================= */
-
 async function initContributePage() {
   const root = document.getElementById("contribute-root");
   if (!root) return;
+
   const session = Auth.requireLogin();
   if (!session) return;
 
@@ -854,7 +924,9 @@ async function initContributePage() {
 
   if (titleEl) titleEl.textContent = campaign.title;
   if (catEl) catEl.textContent = campaign.category;
+
   const pct = progressPercent(campaign.raised_amount, campaign.goal_amount);
+
   if (fillEl) fillEl.style.width = pct + "%";
   if (raisedEl) raisedEl.textContent = formatCurrency(campaign.raised_amount);
   if (goalEl) goalEl.textContent = formatCurrency(campaign.goal_amount);
@@ -871,6 +943,7 @@ async function initContributePage() {
       amountInput.value = btn.dataset.amount;
       presetButtons.forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
+
       if (errorBox) errorBox.classList.remove("show");
     });
   });
@@ -881,6 +954,7 @@ async function initContributePage() {
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
+
     const amount = Number(amountInput.value);
 
     if (!amount || amount <= 0) {
@@ -890,6 +964,7 @@ async function initContributePage() {
       }
       return;
     }
+
     if (amount < 10) {
       if (errorBox) {
         errorBox.textContent = "Minimum contribution amount is ₹10.";
@@ -897,6 +972,7 @@ async function initContributePage() {
       }
       return;
     }
+
     if (errorBox) errorBox.classList.remove("show");
 
     await API.createContribution({
@@ -907,11 +983,13 @@ async function initContributePage() {
 
     const formPanel = document.getElementById("contribute-form-panel");
     const confirmPanel = document.getElementById("contribute-confirm-panel");
+
     if (formPanel) formPanel.classList.add("hidden");
     if (confirmPanel) confirmPanel.classList.remove("hidden");
 
     const confAmt = document.getElementById("confirm-amount");
     const confTitle = document.getElementById("confirm-campaign-title");
+
     if (confAmt) confAmt.textContent = formatCurrency(amount);
     if (confTitle) confTitle.textContent = campaign.title;
 
@@ -919,13 +997,10 @@ async function initContributePage() {
   });
 }
 
-/* =========================================================================
-   5. Create / Edit Campaign Controller (create-campaign.html)
-   ========================================================================= */
-
 async function initCreateCampaignPage() {
   const form = document.getElementById("create-campaign-form");
   if (!form) return;
+
   const session = Auth.requireLogin();
   if (!session) return;
 
@@ -935,9 +1010,11 @@ async function initCreateCampaignPage() {
 
   if (editId) {
     const existing = await API.getCampaignById(editId);
+
     if (existing && existing.creator_id === session.user_id) {
       if (pageTitle) pageTitle.textContent = "Edit Cause";
       if (submitBtn) submitBtn.textContent = "Update Cause";
+
       form.title.value = existing.title;
       form.category.value = existing.category;
       form.goal_amount.value = existing.goal_amount;
@@ -947,6 +1024,7 @@ async function initCreateCampaignPage() {
 
   form.addEventListener("submit", async function (e) {
     e.preventDefault();
+
     const title = form.title.value.trim();
     const category = form.category.value;
     const goal_amount = Number(form.goal_amount.value);
@@ -958,7 +1036,13 @@ async function initCreateCampaignPage() {
     }
 
     if (editId) {
-      await API.updateCampaign(editId, { title, category, goal_amount, description });
+      await API.updateCampaign(editId, {
+        title,
+        category,
+        goal_amount,
+        description
+      });
+
       showToast("Cause updated successfully!");
     } else {
       await API.createCampaign({
@@ -969,25 +1053,27 @@ async function initCreateCampaignPage() {
         description,
         status: "Pending"
       });
+
       showToast("Cause submitted for review! Welcome aboard.");
     }
-    setTimeout(() => window.location.href = "my-campaigns.html", 500);
+
+    setTimeout(() => {
+      window.location.href = "my-campaigns.html";
+    }, 500);
   });
 }
-
-/* =========================================================================
-   6. Creator Campaigns & History Controllers
-   ========================================================================= */
 
 async function initMyCampaignsPage() {
   const tbody = document.getElementById("my-campaigns-body");
   if (!tbody) return;
+
   const session = Auth.requireLogin();
   if (!session) return;
 
   async function loadData() {
     const all = await API.getCampaigns();
     const mine = all.filter(c => c.creator_id === session.user_id);
+
     const emptyState = document.getElementById("my-campaigns-empty");
     const table = document.getElementById("my-campaigns-table");
 
@@ -996,13 +1082,18 @@ async function initMyCampaignsPage() {
       if (emptyState) emptyState.classList.remove("hidden");
       return;
     }
+
     if (table) table.classList.remove("hidden");
     if (emptyState) emptyState.classList.add("hidden");
-    tbody.innerHTML = mine.map(c => renderCampaignRow(c, { showManageActions: true })).join("");
+
+    tbody.innerHTML = mine.map(c =>
+      renderCampaignRow(c, { showManageActions: true })
+    ).join("");
   }
 
   window.handleDeleteMyCampaign = async function (campaignId) {
     if (!confirm("Are you sure you want to delete this cause?")) return;
+
     await API.deleteCampaign(campaignId);
     showToast("Cause deleted");
     loadData();
@@ -1014,6 +1105,7 @@ async function initMyCampaignsPage() {
 async function initMyContributionsPage() {
   const tbody = document.getElementById("my-contributions-body");
   if (!tbody) return;
+
   const session = Auth.requireLogin();
   if (!session) return;
 
@@ -1029,19 +1121,32 @@ async function initMyContributionsPage() {
     return;
   }
 
-  const totalContributed = contributions.reduce((s, c) => s + Number(c.amount), 0);
-  const totalCauses = new Set(contributions.map(c => c.campaign_id)).size;
+  const totalContributed = contributions.reduce(
+    (s, c) => s + Number(c.amount),
+    0
+  );
+
+  const totalCauses = new Set(
+    contributions.map(c => c.campaign_id)
+  ).size;
 
   const totalContributedEl = document.getElementById("total-contributed");
   const totalCausesEl = document.getElementById("total-campaigns-supported");
-  if (totalContributedEl) animateCounter(totalContributedEl, totalContributed, true, 1300);
-  if (totalCausesEl) animateCounter(totalCausesEl, totalCauses, false, 1100);
+
+  if (totalContributedEl) {
+    animateCounter(totalContributedEl, totalContributed, true, 1300);
+  }
+
+  if (totalCausesEl) {
+    animateCounter(totalCausesEl, totalCauses, false, 1100);
+  }
 
   tbody.innerHTML = contributions
     .slice()
     .sort((a, b) => new Date(b.contribution_date) - new Date(a.contribution_date))
     .map(ct => {
       const camp = campaigns.find(c => c.campaign_id === ct.campaign_id);
+
       return `
         <tr class="reveal">
           <td><a href="campaign-details.html?id=${ct.campaign_id}" style="font-weight:600; color:var(--color-primary);">${camp ? camp.title : "Cause #" + ct.campaign_id}</a></td>
@@ -1059,23 +1164,29 @@ async function initMyContributionsPage() {
   initScrollReveal();
 }
 
-/* =========================================================================
-   6. Creator & Contributor Dashboards
-   ========================================================================= */
-
 async function initCreatorDashboardPage() {
   const session = Auth.requireLogin();
   if (!session) return;
 
   const welcomeEl = document.getElementById("dash-user-name");
-  if (welcomeEl) welcomeEl.textContent = session.name.split(" ")[0];
+
+  if (welcomeEl) {
+    welcomeEl.textContent = session.name.split(" ")[0];
+  }
 
   const allCamps = await API.getCampaigns();
   const myCampaigns = allCamps.filter(c => c.creator_id === session.user_id);
   const myContributions = await API.getContributions(null, session.user_id);
 
-  const totalRaisedByMe = myCampaigns.reduce((s, c) => s + (Number(c.raised_amount) || 0), 0);
-  const totalDonatedByMe = myContributions.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+  const totalRaisedByMe = myCampaigns.reduce(
+    (s, c) => s + (Number(c.raised_amount) || 0),
+    0
+  );
+
+  const totalDonatedByMe = myContributions.reduce(
+    (s, c) => s + (Number(c.amount) || 0),
+    0
+  );
 
   const dashRaisedEl = document.getElementById("dash-total-raised");
   const dashDonatedEl = document.getElementById("dash-total-contributed");
@@ -1088,17 +1199,25 @@ async function initCreatorDashboardPage() {
   if (dashContribsCountEl) animateCounter(dashContribsCountEl, myContributions.length, false, 1100);
 
   const recentBody = document.getElementById("dash-recent-campaigns");
+
   if (recentBody) {
     if (myCampaigns.length === 0) {
       recentBody.innerHTML = `<tr><td colspan="7" class="text-center text-gray" style="padding:32px;">You haven't launched a cause yet. <a href="create-campaign.html" style="color:var(--color-primary);font-weight:600;">Start your first cause</a>.</td></tr>`;
     } else {
-      recentBody.innerHTML = myCampaigns.slice(0, 5).map(c => renderCampaignRow(c, { showManageActions: true })).join("");
+      recentBody.innerHTML = myCampaigns
+        .slice(0, 5)
+        .map(c => renderCampaignRow(c, { showManageActions: true }))
+        .join("");
     }
   }
 
   const recContainer = document.getElementById("dash-recommended-campaigns");
+
   if (recContainer) {
-    const recommended = allCamps.filter(c => c.status === "Approved" && c.creator_id !== session.user_id).slice(0, 3);
+    const recommended = allCamps
+     .filter(c => c.status.toUpperCase() === "APPROVED" && c.creator_id !== session.user_id)
+      .slice(0, 3);
+
     if (recommended.length) {
       recContainer.innerHTML = recommended.map(renderCampaignCard).join("");
     }
@@ -1115,15 +1234,27 @@ async function initContributorDashboardPage() {
   if (!session) return;
 
   const welcomeEl = document.getElementById("contrib-user-name");
-  if (welcomeEl) welcomeEl.textContent = session.name.split(" ")[0];
+
+  if (welcomeEl) {
+    welcomeEl.textContent = session.name.split(" ")[0];
+  }
 
   const contributions = await API.getContributions(null, session.user_id);
   const allCampaigns = await API.getCampaigns();
   const allUpdates = await API.getUpdates();
 
-  const totalDonated = contributions.reduce((s, c) => s + Number(c.amount), 0);
-  const supportedCampaignIds = [...new Set(contributions.map(c => c.campaign_id))];
-  const supportedCampaigns = allCampaigns.filter(c => supportedCampaignIds.includes(c.campaign_id));
+  const totalDonated = contributions.reduce(
+    (s, c) => s + Number(c.amount),
+    0
+  );
+
+  const supportedCampaignIds = [
+    ...new Set(contributions.map(c => c.campaign_id))
+  ];
+
+  const supportedCampaigns = allCampaigns.filter(
+    c => supportedCampaignIds.includes(c.campaign_id)
+  );
 
   const totalDonatedEl = document.getElementById("contrib-total-donated");
   const totalCausesEl = document.getElementById("contrib-causes-supported");
@@ -1133,13 +1264,13 @@ async function initContributorDashboardPage() {
   if (totalCausesEl) animateCounter(totalCausesEl, supportedCampaignIds.length, false, 1100);
   if (certificatesEl) animateCounter(certificatesEl, supportedCampaignIds.length, false, 1000);
 
-  // Supported campaigns grid
   const grid = document.getElementById("contrib-supported-grid");
+
   if (grid) {
     if (supportedCampaigns.length === 0) {
       grid.innerHTML = `
         <div class="empty-state" style="grid-column:1/-1;">
-          <div style="font-size:3rem; margin-bottom:12px;">🌱</div>
+          <div style="font-size:3rem; margin-bottom:12px;"></div>
           <h3>No causes supported yet</h3>
           <p class="text-gray mb-16">Explore verified community causes and start creating real social impact.</p>
           <a href="campaigns.html" class="btn btn-primary">Browse Causes</a>
@@ -1150,8 +1281,8 @@ async function initContributorDashboardPage() {
     }
   }
 
-  // Recent contributions table
   const tbody = document.getElementById("contrib-history-body");
+
   if (tbody) {
     if (contributions.length === 0) {
       tbody.innerHTML = `<tr><td colspan="6" class="text-center text-gray" style="padding:28px;">No donation records yet. <a href="campaigns.html" style="color:var(--color-primary);font-weight:600;">Back a cause today</a>.</td></tr>`;
@@ -1162,6 +1293,7 @@ async function initContributorDashboardPage() {
         .slice(0, 5)
         .map(ct => {
           const camp = allCampaigns.find(c => c.campaign_id === ct.campaign_id);
+
           return `
             <tr>
               <td><a href="campaign-details.html?id=${ct.campaign_id}" style="font-weight:600; color:var(--color-primary);">${camp ? camp.title : "Cause #" + ct.campaign_id}</a></td>
@@ -1176,18 +1308,22 @@ async function initContributorDashboardPage() {
     }
   }
 
-  // Updates from supported causes
   const updatesFeed = document.getElementById("contrib-updates-feed");
+
   if (updatesFeed) {
-    const relevantUpdates = allUpdates.filter(u => supportedCampaignIds.includes(u.campaign_id));
+    const relevantUpdates = allUpdates.filter(
+      u => supportedCampaignIds.includes(u.campaign_id)
+    );
+
     if (relevantUpdates.length === 0) {
       updatesFeed.innerHTML = `<p class="text-gray py-16">No progress updates yet from causes you have backed. Check back soon!</p>`;
     } else {
       updatesFeed.innerHTML = relevantUpdates.slice(0, 4).map(u => {
         const camp = allCampaigns.find(c => c.campaign_id === u.campaign_id);
+
         return `
           <div class="timeline-item reveal mb-16">
-            <div class="timeline-marker">📢</div>
+            <div class="timeline-marker"></div>
             <div class="timeline-card">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
                 <h4 style="color:var(--color-dark);">${u.title}</h4>
@@ -1206,10 +1342,6 @@ async function initContributorDashboardPage() {
   initScrollReveal();
 }
 
-/* =========================================================================
-   7. Campaign Updates Controller (campaign-updates.html)
-   ========================================================================= */
-
 async function initCampaignUpdatesPage() {
   const session = Auth.getSession();
   const allCampaigns = await API.getCampaigns();
@@ -1221,29 +1353,37 @@ async function initCampaignUpdatesPage() {
   const formCampaignSelect = document.getElementById("form-campaign-select");
   const updateForm = document.getElementById("campaign-update-form");
 
-  // If user is creator, show post update form
   if (session && creatorSection && formCampaignSelect) {
-    const myCamps = allCampaigns.filter(c => c.creator_id === session.user_id && c.status === "Approved");
+    const myCamps = allCampaigns.filter(
+      c => c.creator_id === session.user_id && c.status === "Approved"
+    );
+
     if (myCamps.length > 0) {
       creatorSection.classList.remove("hidden");
-      formCampaignSelect.innerHTML = myCamps.map(c => `<option value="${c.campaign_id}">${c.title} (${c.category})</option>`).join("");
+      formCampaignSelect.innerHTML = myCamps
+        .map(c => `<option value="${c.campaign_id}">${c.title} (${c.category})</option>`)
+        .join("");
     }
   }
 
-  // Pre-fill campaign filter dropdown
   if (filterSelect) {
     filterSelect.innerHTML = `<option value="All">All Cause Milestones (${allUpdates.length})</option>` +
       allCampaigns.map(c => `<option value="${c.campaign_id}">${c.title}</option>`).join("");
 
     const initialCampaign = getQueryParam("campaign_id");
+
     if (initialCampaign) {
       filterSelect.value = initialCampaign;
-      if (formCampaignSelect) formCampaignSelect.value = initialCampaign;
+
+      if (formCampaignSelect) {
+        formCampaignSelect.value = initialCampaign;
+      }
     }
   }
 
   function renderTimeline() {
     if (!timelineEl) return;
+
     const selected = filterSelect ? filterSelect.value : "All";
     let list = allUpdates.slice();
 
@@ -1251,13 +1391,12 @@ async function initCampaignUpdatesPage() {
       list = list.filter(u => u.campaign_id === Number(selected));
     }
 
-    // Sort newest first
     list.sort((a, b) => new Date(b.update_date) - new Date(a.update_date));
 
     if (list.length === 0) {
       timelineEl.innerHTML = `
         <div class="empty-state">
-          <div style="font-size:3rem; margin-bottom:12px;">📢</div>
+          <div style="font-size:3rem; margin-bottom:12px;"></div>
           <h3>No updates found</h3>
           <p class="text-gray">No progress milestones have been published yet for this selection.</p>
         </div>
@@ -1267,10 +1406,13 @@ async function initCampaignUpdatesPage() {
 
     timelineEl.innerHTML = list.map(u => {
       const camp = allCampaigns.find(c => c.campaign_id === u.campaign_id);
-      const isAuthor = session && (session.user_id === u.creator_id || session.role === "admin");
+      const isAuthor = session && (
+        session.user_id === u.creator_id || session.role === "admin"
+      );
+
       return `
         <div class="timeline-item reveal" data-update-id="${u.update_id}">
-          <div class="timeline-marker">📢</div>
+          <div class="timeline-marker"></div>
           <div class="timeline-card">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; gap:12px; flex-wrap:wrap;">
               <div>
@@ -1294,11 +1436,14 @@ async function initCampaignUpdatesPage() {
     initScrollReveal(timelineEl);
   }
 
-  if (filterSelect) filterSelect.addEventListener("change", renderTimeline);
+  if (filterSelect) {
+    filterSelect.addEventListener("change", renderTimeline);
+  }
 
   if (updateForm) {
     updateForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const campaign_id = Number(formCampaignSelect.value);
       const title = updateForm.update_title.value.trim();
       const message = updateForm.update_message.value.trim();
@@ -1321,8 +1466,9 @@ async function initCampaignUpdatesPage() {
     });
   }
 
-  window.handleDeleteUpdate = async function(id) {
+  window.handleDeleteUpdate = async function (id) {
     if (!confirm("Are you sure you want to delete this milestone update?")) return;
+
     await API.deleteUpdate(id);
     showToast("Update removed");
     initCampaignUpdatesPage();
@@ -1331,13 +1477,10 @@ async function initCampaignUpdatesPage() {
   renderTimeline();
 }
 
-/* =========================================================================
-   8. Admin Portal Controllers
-   ========================================================================= */
-
 async function initAdminDashboardPage() {
   const root = document.getElementById("admin-dashboard-root");
   if (!root) return;
+
   const session = Auth.requireAdmin();
   if (!session) return;
 
@@ -1351,12 +1494,30 @@ async function initAdminDashboardPage() {
   const statRaised = document.getElementById("stat-total-raised");
 
   if (statCamp) animateCounter(statCamp, campaigns.length, false, 1100);
-  if (statPending) animateCounter(statPending, campaigns.filter(c => c.status === "Pending").length, false, 1000);
+
+  if (statPending) {
+    animateCounter(
+      statPending,
+      campaigns.filter(c => c.status === "Pending").length,
+      false,
+      1000
+    );
+  }
+
   if (statUsers) animateCounter(statUsers, users.length, false, 1200);
-  if (statRaised) animateCounter(statRaised, contributions.reduce((s, c) => s + Number(c.amount), 0), true, 1400);
+
+  if (statRaised) {
+    animateCounter(
+      statRaised,
+      contributions.reduce((s, c) => s + Number(c.amount), 0),
+      true,
+      1400
+    );
+  }
 
   const pendingBody = document.getElementById("pending-campaigns-body");
   const pendingList = campaigns.filter(c => c.status === "Pending");
+
   if (pendingBody) {
     if (pendingList.length === 0) {
       pendingBody.innerHTML = `<tr><td colspan="6" class="text-center text-gray" style="padding:24px;">No causes currently pending verification. All caught up! ✨</td></tr>`;
@@ -1384,11 +1545,14 @@ async function initAdminDashboardPage() {
   };
 
   const recentTbody = document.getElementById("recent-campaigns-body");
+
   if (recentTbody) {
     recentTbody.innerHTML = campaigns
-      .slice().sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
+      .slice()
+      .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
       .slice(0, 5)
-      .map(c => renderCampaignRow(c)).join("");
+      .map(c => renderCampaignRow(c))
+      .join("");
   }
 
   initScrollReveal();
@@ -1397,23 +1561,34 @@ async function initAdminDashboardPage() {
 async function initAdminCampaignsPage() {
   const tbody = document.getElementById("admin-campaigns-body");
   if (!tbody) return;
+
   const session = Auth.requireAdmin();
   if (!session) return;
 
   let all = await API.getCampaigns();
+
   const filterSelect = document.getElementById("status-filter");
   const searchInput = document.getElementById("campaign-search");
 
   function renderList() {
     let list = all.slice();
     const filter = filterSelect ? filterSelect.value : "All";
-    if (filter !== "All") list = list.filter(c => c.status.toLowerCase() === filter.toLowerCase());
+
+    if (filter !== "All") {
+      list = list.filter(c => c.status.toLowerCase() === filter.toLowerCase());
+    }
 
     const q = (searchInput && searchInput.value || "").trim().toLowerCase();
-    if (q) list = list.filter(c => c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q));
+
+    if (q) {
+      list = list.filter(
+        c => c.title.toLowerCase().includes(q) || c.category.toLowerCase().includes(q)
+      );
+    }
 
     tbody.innerHTML = list.map(c => {
       const pct = progressPercent(c.raised_amount, c.goal_amount);
+
       return `
         <tr class="reveal">
           <td><strong>#${c.campaign_id}</strong></td>
@@ -1446,6 +1621,7 @@ async function initAdminCampaignsPage() {
 
   window.handleAdminDelete = async function (id) {
     if (!confirm("Permanently delete this cause?")) return;
+
     await API.deleteCampaign(id);
     all = await API.getCampaigns();
     showToast("Cause deleted");
@@ -1454,12 +1630,14 @@ async function initAdminCampaignsPage() {
 
   if (filterSelect) filterSelect.addEventListener("change", renderList);
   if (searchInput) searchInput.addEventListener("input", renderList);
+
   renderList();
 }
 
 async function initAdminUsersPage() {
   const tbody = document.getElementById("admin-users-body");
   if (!tbody) return;
+
   const session = Auth.requireAdmin();
   if (!session) return;
 
@@ -1469,7 +1647,14 @@ async function initAdminUsersPage() {
   function renderList() {
     let list = users.slice();
     const q = (searchInput && searchInput.value || "").trim().toLowerCase();
-    if (q) list = list.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q));
+
+    if (q) {
+      list = list.filter(
+        u => u.name.toLowerCase().includes(q) ||
+          u.email.toLowerCase().includes(q) ||
+          u.role.toLowerCase().includes(q)
+      );
+    }
 
     tbody.innerHTML = list.map(u => `
       <tr class="reveal">
@@ -1488,6 +1673,7 @@ async function initAdminUsersPage() {
 
   window.handleAdminDeleteUser = async function (id) {
     if (!confirm("Are you sure you want to remove this user?")) return;
+
     await API.deleteUser(id);
     users = await API.getUsers();
     showToast("User removed from platform");
@@ -1495,12 +1681,14 @@ async function initAdminUsersPage() {
   };
 
   if (searchInput) searchInput.addEventListener("input", renderList);
+
   renderList();
 }
 
 async function initAdminContributionsPage() {
   const tbody = document.getElementById("admin-contributions-body");
   if (!tbody) return;
+
   const session = Auth.requireAdmin();
   if (!session) return;
 
@@ -1512,26 +1700,38 @@ async function initAdminContributionsPage() {
   const totalAmountEl = document.getElementById("admin-contrib-total");
   const totalCountEl = document.getElementById("admin-contrib-count");
 
-  const totalRaised = contribs.reduce((s, c) => s + Number(c.amount), 0);
+  const totalRaised = contribs.reduce(
+    (s, c) => s + Number(c.amount),
+    0
+  );
+
   if (totalAmountEl) animateCounter(totalAmountEl, totalRaised, true, 1300);
   if (totalCountEl) animateCounter(totalCountEl, contribs.length, false, 1100);
 
   function renderList() {
-    let list = contribs.slice().sort((a, b) => new Date(b.contribution_date) - new Date(a.contribution_date));
+    let list = contribs
+      .slice()
+      .sort((a, b) => new Date(b.contribution_date) - new Date(a.contribution_date));
+
     const q = (searchInput && searchInput.value || "").trim().toLowerCase();
+
     if (q) {
       list = list.filter(c => {
         const camp = camps.find(cp => cp.campaign_id === c.campaign_id);
         const user = users.find(u => u.user_id === c.user_id);
         const campTitle = camp ? camp.title.toLowerCase() : "";
         const userName = user ? user.name.toLowerCase() : "";
-        return campTitle.includes(q) || userName.includes(q) || String(c.contribution_id).includes(q);
+
+        return campTitle.includes(q) ||
+          userName.includes(q) ||
+          String(c.contribution_id).includes(q);
       });
     }
 
     tbody.innerHTML = list.map(c => {
       const camp = camps.find(cp => cp.campaign_id === c.campaign_id);
       const user = users.find(u => u.user_id === c.user_id);
+
       return `
         <tr class="reveal">
           <td><strong>#${c.contribution_id}</strong></td>
@@ -1548,12 +1748,14 @@ async function initAdminContributionsPage() {
   }
 
   if (searchInput) searchInput.addEventListener("input", renderList);
+
   renderList();
 }
 
 async function initAdminReportsPage() {
   const session = Auth.requireAdmin();
   if (!session) return;
+
   const stats = await API.getStats();
 
   const totalRaisedEl = document.getElementById("report-total-raised");
@@ -1566,20 +1768,26 @@ async function initAdminReportsPage() {
   if (approvedCampsEl) animateCounter(approvedCampsEl, stats.activeCampaigns, false, 1000);
   if (totalContribsEl) animateCounter(totalContribsEl, stats.contributionsCount, false, 1200);
 
-  // Breakdown by category
   const camps = await API.getCampaigns();
   const catMap = {};
+
   camps.forEach(c => {
-    if (!catMap[c.category]) catMap[c.category] = { count: 0, raised: 0 };
+    if (!catMap[c.category]) {
+      catMap[c.category] = { count: 0, raised: 0 };
+    }
+
     catMap[c.category].count++;
-    catMap[c.category].raised += (Number(c.raised_amount) || 0);
+    catMap[c.category].raised += Number(c.raised_amount) || 0;
   });
 
   const catBody = document.getElementById("category-report-body");
+
   if (catBody) {
     const total = stats.totalRaised || 1;
+
     catBody.innerHTML = Object.keys(catMap).map(cat => {
       const share = Math.round((catMap[cat].raised / total) * 100);
+
       return `
         <tr class="reveal">
           <td><span class="chip-sm">${cat}</span></td>
@@ -1589,6 +1797,7 @@ async function initAdminReportsPage() {
         </tr>
       `;
     }).join("");
+
     initScrollReveal(catBody);
   }
 }
@@ -1596,7 +1805,9 @@ async function initAdminReportsPage() {
 async function initAdminSettingsPage() {
   const session = Auth.requireAdmin();
   if (!session) return;
+
   const form = document.getElementById("admin-settings-form");
+
   if (form) {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1626,12 +1837,23 @@ async function initProfilePage() {
   if (avatarEl) avatarEl.textContent = initials(session.name);
   if (nameEl) nameEl.textContent = session.name;
   if (emailEl) emailEl.textContent = session.email;
-  if (roleEl) roleEl.textContent = session.role === "creator" ? "Cause Creator" : (session.role === "admin" ? "Administrator" : "Community Contributor");
+
+  if (roleEl) {
+    roleEl.textContent = session.role === "creator"
+      ? "Cause Creator"
+      : session.role === "admin"
+        ? "Administrator"
+        : "Community Contributor";
+  }
 
   const campaigns = await API.getCampaigns();
   const myCampaigns = campaigns.filter(c => c.creator_id === session.user_id);
   const contributions = await API.getContributions(null, session.user_id);
-  const totalImpact = contributions.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
+  const totalImpact = contributions.reduce(
+    (s, c) => s + (Number(c.amount) || 0),
+    0
+  );
 
   if (campCountEl) animateCounter(campCountEl, myCampaigns.length, false, 1000);
   if (contribCountEl) animateCounter(contribCountEl, contributions.length, false, 1100);
@@ -1640,17 +1862,23 @@ async function initProfilePage() {
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+
       const updatedName = nameInput.value.trim();
+
       if (!updatedName) {
         showToast("Please enter your name.", "danger");
         return;
       }
+
       try {
-        const updated = await API.updateUser(session.user_id, { name: updatedName });
+        await API.updateUser(session.user_id, { name: updatedName });
+
         session.name = updatedName;
         Auth.setSession(session);
+
         if (avatarEl) avatarEl.textContent = initials(updatedName);
         if (nameEl) nameEl.textContent = updatedName;
+
         showToast("Profile updated successfully!");
       } catch (err) {
         showToast("Failed to update profile: " + err.message, "danger");
@@ -1668,14 +1896,86 @@ async function initProfilePage() {
   initScrollReveal();
 }
 
-/* Global Receipt Download Helper */
-window.downloadReceipt = function(contributionId, causeTitle, amount, date) {
+window.downloadReceipt = function (contributionId, causeTitle, amount, date) {
   showToast(`Receipt #${contributionId} generated for ${formatCurrency(amount)} to "${causeTitle}"`);
 };
 
-// Global DOM Content Loaded Animation Init
 document.addEventListener("DOMContentLoaded", () => {
   initNavbarAnimation();
   initScrollReveal();
   animateProgressBars();
 });
+async function handleSaveCause(campaignId, button) {
+    if (!Auth.getSession()) {
+        showToast("Please login to save causes.", "error");
+        return;
+    }
+
+    const isSaved = button.textContent.trim() === "Unsave";
+
+    try {
+        if (isSaved) {
+            await API.removeSavedCause(campaignId);
+            button.textContent = "Save";
+            showToast("Cause removed from saved causes.");
+        } else {
+            await API.saveCause(campaignId);
+            button.textContent = "Unsave";
+            showToast("Cause saved successfully!");
+        }
+    } catch (error) {
+        console.error("Save cause error:", error);
+        showToast("Unable to update saved cause.", "error");
+    }
+}
+async function initSavedCausesPage() {
+    const grid = document.getElementById("saved-causes-grid");
+
+    if (!grid) return;
+
+    try {
+        const savedIds = await API.getSavedCauses();
+        const campaigns = await API.getCampaigns();
+
+        const savedCampaigns = campaigns.filter(c =>
+            savedIds.includes(Number(c.campaign_id))
+        );
+
+        if (savedCampaigns.length === 0) {
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <h3>No saved causes yet</h3>
+                    <p>Save causes that you'd like to support later.</p>
+                    <a href="campaigns.html" class="btn btn-primary">
+                        Explore Causes
+                    </a>
+                </div>
+            `;
+            return;
+        }
+
+        grid.innerHTML = savedCampaigns.map(renderCampaignCard).join("");
+
+        grid.querySelectorAll(".campaign-card").forEach(card => {
+            const button = card.querySelector(
+                'button[onclick*="handleSaveCause"]'
+            );
+
+            if (button) {
+                button.textContent = "Unsave";
+            }
+        });
+
+        animateProgressBars(grid);
+        initScrollReveal(grid);
+
+    } catch (error) {
+        console.error("Failed to load saved causes:", error);
+
+        grid.innerHTML = `
+            <div class="empty-state">
+                <p>Unable to load saved causes. Please try again.</p>
+            </div>
+        `;
+    }
+}

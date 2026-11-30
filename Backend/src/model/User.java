@@ -1,3 +1,4 @@
+
 package model;
 
 public class User {
@@ -8,13 +9,7 @@ public class User {
     private String password;
     private String role;
 
-    public User(
-            int userId,
-            String name,
-            String email,
-            String password,
-            String role) {
-
+    public User(int userId, String name, String email, String password, String role) {
         this.userId = userId;
         this.name = name;
         this.email = email;
@@ -22,12 +17,7 @@ public class User {
         this.role = role;
     }
 
-    public User(
-            String name,
-            String email,
-            String password,
-            String role) {
-
+    public User(String name, String email, String password, String role) {
         this.name = name;
         this.email = email;
         this.password = password;
@@ -74,15 +64,15 @@ public class User {
         this.password = password;
     }
 
-    public void setname(String name){
-        this.name=name;
+    public void setname(String name) {
+        this.name = name;
     }
 
-    public void setemail(String email){
-        this.email=email;
+    public void setemail(String email) {
+        this.email = email;
     }
 
-    public void setpassword(String password){
-        this.password=password;
+    public void setpassword(String password) {
+        this.password = password;
     }
 }

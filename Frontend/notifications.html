@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | CauseConnect</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div id="navbar-mount"></div>
+
+    <main class="container" style="padding-top: 40px; padding-bottom: 60px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <div>
+                <h1>Notifications</h1>
+                <p>Stay updated on your activities and campaigns.</p>
+            </div>
+
+            <button id="mark-all-read-btn" class="btn btn-primary">
+                Mark All as Read
+            </button>
+        </div>
+
+        <div id="notifications-list" style="margin-top: 30px;">
+            <p>Loading notifications...</p>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            renderNavbar("notifications");
+
+            const session = Auth.getSession();
+
+            if (!session) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const list = document.getElementById("notifications-list");
+            const markAllButton = document.getElementById("mark-all-read-btn");
+
+            async function loadNotifications() {
+                const notifications = await API.getNotifications();
+
+                if (notifications.length === 0) {
+                    list.innerHTML = "<p>No notifications yet.</p>";
+                    return;
+                }
+
+                list.innerHTML = notifications.map(notification => `
+                    <div style="
+                        padding: 18px;
+                        margin-bottom: 14px;
+                        border: 1px solid #e5e7eb;
+                        border-radius: 10px;
+                        background: ${notification.is_read ? "#ffffff" : "#f0f7ff"};
+                    ">
+                        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                            <h3 style="margin:0;">
+                                ${notification.title}
+                            </h3>
+
+                            ${notification.is_read
+                                ? ""
+                                : `<span style="color:#2563eb; font-size:13px;">New</span>`
+                            }
+                        </div>
+
+                        <p style="margin:10px 0;">
+                            ${notification.message}
+                        </p>
+
+                        <small style="color:#6b7280;">
+                            ${notification.created_at || ""}
+                        </small>
+
+                        ${notification.is_read
+                            ? ""
+                            : `<button class="btn btn-primary mark-read-btn"
+                                       data-id="${notification.notification_id}"
+                                       style="margin-top:12px;">
+                                    Mark as Read
+                               </button>`
+                        }
+                    </div>
+                `).join("");
+
+                document.querySelectorAll(".mark-read-btn").forEach(button => {
+                    button.addEventListener("click", async function () {
+                        await API.markNotificationRead(this.dataset.id);
+                        await loadNotifications();
+                    });
+                });
+            }
+
+            markAllButton.addEventListener("click", async function () {
+                await API.markAllNotificationsRead();
+                await loadNotifications();
+            });
+
+            await loadNotifications();
+        });
+    </script>
+
+</body>
+</html>

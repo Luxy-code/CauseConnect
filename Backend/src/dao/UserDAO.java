@@ -1,3 +1,4 @@
+
 package dao;
 
 import database.DBConnection;
@@ -14,13 +15,10 @@ import java.util.List;
 public class UserDAO {
 
     public User login(String email, String password) {
-
-        String sql =
-                "SELECT * FROM users WHERE email = ? AND password = ?";
+        String sql = "SELECT * FROM users WHERE email = ? AND password = ?";
 
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, email);
             statement.setString(2, password);
@@ -28,7 +26,6 @@ public class UserDAO {
             ResultSet result = statement.executeQuery();
 
             if (result.next()) {
-
                 return new User(
                         result.getInt("user_id"),
                         result.getString("name"),
@@ -39,7 +36,6 @@ public class UserDAO {
             }
 
         } catch (SQLException e) {
-
             System.out.println("Login failed.");
             e.printStackTrace();
         }
@@ -47,17 +43,17 @@ public class UserDAO {
         return null;
     }
 
-    public boolean updateuser(User user){
+    public boolean updateuser(User user) {
         String sql = (user.getPassword() != null && !user.getPassword().isEmpty())
-                ? "UPDATE users SET name=?, email=?, password=? WHERE user_id=?"
-                : "UPDATE users SET name=?, email=? WHERE user_id=?";
+                ? "UPDATE users SET name = ?, email = ?, password = ? WHERE user_id = ?"
+                : "UPDATE users SET name = ?, email = ? WHERE user_id = ?";
 
-        try(Connection connection=DBConnection.getConnection();
-            PreparedStatement statement=
-                    connection.prepareStatement(sql)){
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, user.getName());
             statement.setString(2, user.getEmail());
+
             if (user.getPassword() != null && !user.getPassword().isEmpty()) {
                 statement.setString(3, user.getPassword());
                 statement.setInt(4, user.getUserId());
@@ -65,11 +61,10 @@ public class UserDAO {
                 statement.setInt(3, user.getUserId());
             }
 
-            int rows = statement.executeUpdate();
-            return rows > 0;
-        }
-        catch (SQLException e){
-            System.out.println("Profile Update failed."); 
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            System.out.println("Profile update failed.");
             e.printStackTrace();
             return false;
         }
@@ -84,22 +79,17 @@ public class UserDAO {
             statement.setString(1, user.getName());
             statement.setString(2, user.getEmail());
             statement.setString(3, user.getPassword());
-            statement.setString(4, user.getRole() != null ? user.getRole().toUpperCase() : "CONTRIBUTOR");
+            statement.setString(4, user.getRole() != null
+                    ? user.getRole().toUpperCase()
+                    : "CONTRIBUTOR");
 
-            int rows = statement.executeUpdate();
-            if (rows > 0) {
-                try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
-                    if (generatedKeys.next()) {
-                        // User model doesn't have setUserId, but constructor with id can be used if needed
-                    }
-                }
-                return true;
-            }
+            return statement.executeUpdate() > 0;
+
         } catch (SQLException e) {
             System.out.println("Registration failed: " + e.getMessage());
             e.printStackTrace();
+            return false;
         }
-        return false;
     }
 
     public User getUserById(int userId) {
@@ -109,6 +99,7 @@ public class UserDAO {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, userId);
+
             ResultSet result = statement.executeQuery();
 
             if (result.next()) {
@@ -120,10 +111,12 @@ public class UserDAO {
                         result.getString("role")
                 );
             }
+
         } catch (SQLException e) {
             System.out.println("Failed to fetch user by id.");
             e.printStackTrace();
         }
+
         return null;
     }
 
@@ -134,6 +127,7 @@ public class UserDAO {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, email);
+
             ResultSet result = statement.executeQuery();
 
             if (result.next()) {
@@ -145,15 +139,17 @@ public class UserDAO {
                         result.getString("role")
                 );
             }
+
         } catch (SQLException e) {
             System.out.println("Failed to fetch user by email.");
             e.printStackTrace();
         }
+
         return null;
     }
 
     public List<User> getAllUsers() {
-        List<User> list = new ArrayList<>();
+        List<User> users = new ArrayList<>();
         String sql = "SELECT * FROM users";
 
         try (Connection connection = DBConnection.getConnection();
@@ -161,7 +157,7 @@ public class UserDAO {
              ResultSet result = statement.executeQuery()) {
 
             while (result.next()) {
-                list.add(new User(
+                users.add(new User(
                         result.getInt("user_id"),
                         result.getString("name"),
                         result.getString("email"),
@@ -169,11 +165,13 @@ public class UserDAO {
                         result.getString("role")
                 ));
             }
+
         } catch (SQLException e) {
             System.out.println("Failed to fetch all users.");
             e.printStackTrace();
         }
-        return list;
+
+        return users;
     }
 
     public boolean deleteUser(int userId) {
@@ -183,8 +181,9 @@ public class UserDAO {
              PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, userId);
-            int rows = statement.executeUpdate();
-            return rows > 0;
+
+            return statement.executeUpdate() > 0;
+
         } catch (SQLException e) {
             System.out.println("Failed to delete user.");
             e.printStackTrace();

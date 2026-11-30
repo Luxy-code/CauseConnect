@@ -1,15 +1,17 @@
+
 package model;
 
 public class CampaignUpdate {
 
-    private int  updateId;
+    private int updateId;
     private int campaignId;
     private int creatorId;
     private String title;
     private String message;
     private String updateDate;
 
-    public CampaignUpdate(int updateId, int campaignId, int creatorId, String title, String message, String updateDate) {
+    public CampaignUpdate(int updateId, int campaignId, int creatorId,
+                          String title, String message, String updateDate) {
         this.updateId = updateId;
         this.campaignId = campaignId;
         this.creatorId = creatorId;
@@ -23,7 +25,6 @@ public class CampaignUpdate {
         this.creatorId = creatorId;
         this.title = title;
         this.message = message;
-        
     }
 
     public int getUpdateId() {
@@ -49,5 +50,4 @@ public class CampaignUpdate {
     public String getUpdateDate() {
         return updateDate;
     }
-
 }

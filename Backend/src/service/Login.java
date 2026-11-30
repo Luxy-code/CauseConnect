@@ -1,3 +1,4 @@
+
 package service;
 
 import dao.UserDAO;
@@ -8,11 +9,9 @@ import java.util.Scanner;
 public class Login {
 
     public static User loginUser(Scanner sc) {
-
         UserDAO userDAO = new UserDAO();
 
-        System.out.println();
-        System.out.println("--- Login ---");
+        System.out.println("\n--- Login ---");
 
         System.out.print("Enter email: ");
         String email = sc.nextLine();
@@ -23,19 +22,12 @@ public class Login {
         User user = userDAO.login(email, password);
 
         if (user != null) {
-
-            System.out.println();
-            System.out.println("Login successful!");
+            System.out.println("\nLogin successful!");
             System.out.println("Welcome, " + user.getName());
-
             return user;
-
-        } else {
-
-            System.out.println();
-            System.out.println("Invalid email or password.");
-
-            return null;
         }
+
+        System.out.println("\nInvalid email or password.");
+        return null;
     }
 }

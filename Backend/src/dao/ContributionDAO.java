@@ -1,3 +1,4 @@
+
 package dao;
 
 import database.DBConnection;
@@ -13,27 +14,14 @@ import java.util.List;
 public class ContributionDAO {
 
     public boolean addContribution(Contribution contribution) {
-
-        String checkSql =
-                "SELECT status FROM campaigns WHERE campaign_id = ?";
-
-        String insertSql =
-                "INSERT INTO contributions " +
-                "(campaign_id, user_id, amount) " +
-                "VALUES (?, ?, ?)";
-
-        String updateSql =
-                "UPDATE campaigns " +
-                "SET raised_amount = raised_amount + ? " +
-                "WHERE campaign_id = ?";
+        String checkSql = "SELECT status FROM campaigns WHERE campaign_id = ?";
+        String insertSql = "INSERT INTO contributions (campaign_id, user_id, amount) VALUES (?, ?, ?)";
+        String updateSql = "UPDATE campaigns SET raised_amount = raised_amount + ? WHERE campaign_id = ?";
 
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement checkStatement =
-                     connection.prepareStatement(checkSql);
-             PreparedStatement insertStatement =
-                     connection.prepareStatement(insertSql);
-             PreparedStatement updateStatement =
-                     connection.prepareStatement(updateSql)) {
+             PreparedStatement checkStatement = connection.prepareStatement(checkSql);
+             PreparedStatement insertStatement = connection.prepareStatement(insertSql);
+             PreparedStatement updateStatement = connection.prepareStatement(updateSql)) {
 
             checkStatement.setInt(1, contribution.getCampaignId());
 
@@ -85,18 +73,14 @@ public class ContributionDAO {
     }
 
     public List<Contribution> getAllContributions() {
-
         List<Contribution> contributions = new ArrayList<>();
-
         String sql = "SELECT * FROM contributions";
 
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql);
+             PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
 
             while (result.next()) {
-
                 Contribution contribution = new Contribution(
                         result.getInt("contribution_id"),
                         result.getInt("campaign_id"),
@@ -117,22 +101,17 @@ public class ContributionDAO {
     }
 
     public List<Contribution> getContributionsByUserId(int userId) {
-
         List<Contribution> contributions = new ArrayList<>();
-
-        String sql =
-                "SELECT * FROM contributions WHERE user_id = ?";
+        String sql = "SELECT * FROM contributions WHERE user_id = ?";
 
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, userId);
 
             ResultSet result = statement.executeQuery();
 
             while (result.next()) {
-
                 Contribution contribution = new Contribution(
                         result.getInt("contribution_id"),
                         result.getInt("campaign_id"),
@@ -153,24 +132,17 @@ public class ContributionDAO {
     }
 
     public List<Contribution> getContributionsByCampaignId(int campaignId) {
-
         List<Contribution> contributions = new ArrayList<>();
-
-        String sql =
-                "SELECT * FROM contributions " +
-                "WHERE campaign_id = ? " +
-                "ORDER BY contribution_date DESC";
+        String sql = "SELECT * FROM contributions WHERE campaign_id = ? ORDER BY contribution_date DESC";
 
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+             PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setInt(1, campaignId);
 
             ResultSet result = statement.executeQuery();
 
             while (result.next()) {
-
                 Contribution contribution = new Contribution(
                         result.getInt("contribution_id"),
                         result.getInt("campaign_id"),
@@ -191,28 +163,14 @@ public class ContributionDAO {
     }
 
     public boolean deleteContribution(int contributionId) {
-
-        String getSql =
-                "SELECT campaign_id, amount " +
-                "FROM contributions " +
-                "WHERE contribution_id = ?";
-
-        String deleteSql =
-                "DELETE FROM contributions " +
-                "WHERE contribution_id = ?";
-
-        String updateSql =
-                "UPDATE campaigns " +
-                "SET raised_amount = raised_amount - ? " +
-                "WHERE campaign_id = ?";
+        String getSql = "SELECT campaign_id, amount FROM contributions WHERE contribution_id = ?";
+        String deleteSql = "DELETE FROM contributions WHERE contribution_id = ?";
+        String updateSql = "UPDATE campaigns SET raised_amount = raised_amount - ? WHERE campaign_id = ?";
 
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement getStatement =
-                     connection.prepareStatement(getSql);
-             PreparedStatement deleteStatement =
-                     connection.prepareStatement(deleteSql);
-             PreparedStatement updateStatement =
-                     connection.prepareStatement(updateSql)) {
+             PreparedStatement getStatement = connection.prepareStatement(getSql);
+             PreparedStatement deleteStatement = connection.prepareStatement(deleteSql);
+             PreparedStatement updateStatement = connection.prepareStatement(updateSql)) {
 
             getStatement.setInt(1, contributionId);
 
