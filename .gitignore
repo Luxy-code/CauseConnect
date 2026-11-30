@@ -16,3 +16,12 @@ Thumbs.db
 !.env.example
 
 *.bak
+# Local backups and duplicate development copies
+Frontend_backup/
+docs/
+
+# Maven build output
+Backend/target/
+
+# Temporary database backups
+*.sql.bak
